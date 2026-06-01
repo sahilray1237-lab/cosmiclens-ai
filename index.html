@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CosmicLens AI | Transform Photos Into Masterpieces With AI</title>
+<meta name="description" content="Upload, Enhance, Edit and Create Stunning Visuals Using Advanced Artificial Intelligence." />
+<meta name="keywords" content="AI photo editor, photo enhancement, background removal, image upscaling, AI photography" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='18' fill='none' stroke='%23ff003c' stroke-width='2'/><circle cx='20' cy='20' r='3' fill='%23ff003c'/></svg>" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--red:#ff003c;--darkred:#8b0000;--black:#050505;--glass:rgba(255,255,255,0.03);--glass-border:rgba(255,0,60,0.12)}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:#fff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden;cursor:none}
+::selection{background:rgba(255,0,60,0.3);color:#fff}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#050505}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+
+/* Custom cursor */
+.cur{width:20px;height:20px;border:2px solid var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:99999;transition:transform .15s,background .15s;mix-blend-mode:difference}
+.cur-dot{width:6px;height:6px;background:var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:99999}
+.particle{position:fixed;width:4px;height:4px;background:var(--red);border-radius:50%;pointer-events:none;z-index:99998;animation:pFade .8s ease-out forwards}
+@keyframes pFade{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)}}
+
+/* Glass */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:16px}
+.glass-s{background:rgba(255,255,255,0.06);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,0,60,0.18);border-radius:20px}
+
+/* Gradient text */
+.gt{background:linear-gradient(135deg,#ff003c,#ff4d6d,#ff003c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.neon{text-shadow:0 0 10px rgba(255,0,60,0.5),0 0 20px rgba(255,0,60,0.3),0 0 40px rgba(255,0,60,0.1)}
+
+/* Divider */
+.divider{width:80px;height:3px;background:linear-gradient(90deg,transparent,var(--red),transparent);margin:0 auto;border-radius:2px}
+.sec-line{height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,60,0.2),transparent)}
+
+/* Loading */
+.loader{position:fixed;inset:0;background:#050505;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:100000;transition:opacity .8s,transform .8s}
+.loader.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+.ring{width:80px;height:80px;border:3px solid transparent;border-top:3px solid var(--red);border-radius:50%;animation:spin 1s linear infinite;position:relative}
+.ring::before{content:'';position:absolute;inset:5px;border:3px solid transparent;border-top:3px solid rgba(255,0,60,0.4);border-radius:50%;animation:spin 1.5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader h2{margin-top:24px;font-size:24px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.prog{width:192px;height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-top:16px}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--darkred),var(--red));border-radius:4px;transition:width .1s}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:9999;transition:all .5s;padding:20px 0}
+nav.scrolled{background:rgba(5,5,5,0.8);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid rgba(255,0,60,0.1);padding:12px 0;box-shadow:0 4px 30px rgba(0,0,0,0.5)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo span{font-size:20px;font-weight:700}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;transition:color .3s;position:relative}
+.nav-links a:hover{color:var(--red)}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--red);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.nav-cta{padding:10px 24px;background:var(--red);color:#fff;border:none;border-radius:50px;font-weight:600;font-size:14px;cursor:pointer;transition:all .3s;text-decoration:none}
+.nav-cta:hover{background:#e60035;box-shadow:0 0 30px rgba(255,0,60,0.4)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.theme-toggle{width:40px;height:40px;border-radius:50%;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.6);transition:color .3s}
+.theme-toggle:hover{color:var(--red)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+.hamburger span{width:24px;height:2px;background:#fff;transition:all .3s}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;padding:0 24px;overflow:hidden}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+.hero h1{font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1.1;margin-bottom:24px}
+.hero p{font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,0.5);max-width:600px;margin:0 auto 40px;line-height:1.7}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:50px;font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:32px}
+.badge .dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 2s infinite}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:16px 32px;background:var(--red);color:#fff;border:none;border-radius:50px;font-size:18px;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:#e60035;box-shadow:0 0 40px rgba(255,0,60,0.5);transform:translateY(-2px)}
+.btn-secondary{padding:16px 32px;border-radius:50px;font-size:18px;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;color:#fff;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,0,60,0.2);background:var(--glass);backdrop-filter:blur(10px)}
+.btn-secondary:hover{border-color:rgba(255,0,60,0.5);transform:translateY(-2px)}
+
+/* Camera */
+.camera-wrap{margin-top:60px;animation:float 6s ease-in-out infinite;position:relative;display:inline-block}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-15px) rotate(2deg)}}
+.camera-glow{position:absolute;inset:-24px;border-radius:50%;border:1px solid rgba(255,0,60,0.15);animation:glowPulse 3s infinite}
+.camera-glow2{position:absolute;inset:-48px;border-radius:50%;border:1px solid rgba(255,0,60,0.08);animation:glowPulse 4s infinite reverse}
+@keyframes glowPulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.6;transform:scale(1.05)}}
+.camera-floor{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);width:192px;height:64px;background:rgba(255,0,60,0.1);border-radius:50%;filter:blur(24px)}
+.scroll-indicator{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);animation:bounce 2s infinite;text-align:center}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+.scroll-indicator span{font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:3px;text-transform:uppercase}
+
+/* Section common */
+.section{padding:96px 24px;position:relative}
+.section-header{text-align:center;margin-bottom:64px}
+.section-header .label{color:var(--red);font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+.section-header h2{font-size:clamp(32px,5vw,48px);font-weight:800;margin:12px 0 16px}
+.section-header p{color:rgba(255,255,255,0.4);max-width:560px;margin:24px auto 0;line-height:1.7}
+.max-w{max-width:1280px;margin:0 auto}
+
+/* Editor */
+.editor-grid{display:grid;grid-template-columns:2fr 1fr;gap:32px}
+.upload-zone{min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;text-align:center;padding:48px}
+.upload-zone:hover{border-color:rgba(255,0,60,0.4)}
+.upload-zone svg{color:rgba(255,0,60,0.5);margin-bottom:24px;animation:float 2s ease-in-out infinite}
+.upload-zone h3{font-size:20px;color:rgba(255,255,255,0.8);margin-bottom:8px}
+.upload-zone p{color:rgba(255,255,255,0.3);font-size:14px}
+.upload-zone .hint{font-size:12px;color:rgba(255,255,255,0.15);margin-top:16px}
+.tools-panel h3{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.tools-panel h3 .dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 2s infinite}
+.tool-btn{width:100%;padding:12px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .3s;border:none;background:var(--glass);backdrop-filter:blur(10px);color:#fff;border:1px solid var(--glass-border);margin-bottom:8px}
+.tool-btn:hover{transform:translateX(4px);border-color:rgba(255,0,60,0.3)}
+.tool-btn.active{background:rgba(255,0,60,0.08);border-color:rgba(255,0,60,0.4)}
+.tool-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.tool-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,0.04);font-size:18px}
+.tool-info .tool-name{font-size:14px;font-weight:500}
+.tool-info .tool-desc{font-size:11px;color:rgba(255,255,255,0.3)}
+.preview-area{position:relative;overflow:hidden;border-radius:16px}
+.preview-area img{width:100%;height:auto;max-height:500px;object-fit:contain;display:block}
+.processing-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.processing-overlay p{color:rgba(255,255,255,0.7);font-size:14px}
+.comparison{position:relative;overflow:hidden;border-radius:16px;user-select:none}
+.comparison img{width:100%;display:block;max-height:500px;object-fit:contain}
+.comparison .before-clip{position:absolute;inset:0;overflow:hidden}
+.comparison .before-clip img{position:absolute;top:0;left:0}
+.slider-line{position:absolute;top:0;bottom:0;width:2px;background:var(--red);box-shadow:0 0 10px rgba(255,0,60,0.5);z-index:5}
+.slider-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,0,60,0.9);display:flex;align-items:center;justify-content:center;cursor:ew-resize;backdrop-filter:blur(10px)}
+.img-label{position:absolute;top:16px;padding:4px 12px;border-radius:50px;font-size:12px;z-index:6;backdrop-filter:blur(10px)}
+.img-label.before{left:16px;background:rgba(0,0,0,0.5);color:rgba(255,255,255,0.7)}
+.img-label.after{right:16px;background:rgba(255,0,60,0.5);color:#fff}
+.edit-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.edit-actions button{padding:8px 20px;border-radius:12px;font-size:14px;cursor:pointer;transition:all .3s;border:none}
+.btn-outline{background:var(--glass);backdrop-filter:blur(10px);color:rgba(255,255,255,0.6);border:1px solid var(--glass-border)!important}
+.btn-outline:hover{color:#fff;border-color:rgba(255,0,60,0.3)!important}
+.btn-dl{background:var(--red);color:#fff;font-weight:600;display:flex;align-items:center;gap:8px}
+.btn-dl:hover{background:#e60035;box-shadow:0 0 20px rgba(255,0,60,0.3)}
+
+/* Portfolio */
+.cat-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:48px}
+.cat-btn{padding:10px 24px;border-radius:50px;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;border:none;color:rgba(255,255,255,0.5);background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border)}
+.cat-btn:hover{color:#fff;border-color:rgba(255,0,60,0.3)}
+.cat-btn.active{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 20px rgba(255,0,60,0.3)}
+.masonry{columns:3;column-gap:16px}
+.masonry-item{break-inside:avoid;margin-bottom:16px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer}
+.masonry-item img{width:100%;display:block;transition:transform .7s}
+.masonry-item:hover img{transform:scale(1.1)}
+.masonry-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8),transparent,transparent);opacity:0;transition:opacity .3s;display:flex;align-items:flex-end;padding:20px}
+.masonry-item:hover .masonry-overlay{opacity:1}
+.masonry-overlay .title{font-size:18px;font-weight:600}
+.masonry-overlay .cat{font-size:13px;color:rgba(255,255,255,0.5);margin-top:4px}
+.masonry-overlay .zoom-btn{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,0,60,0.8);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:10000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px);animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.lightbox img{max-width:90vw;max-height:85vh;object-fit:contain;border-radius:12px;animation:scaleIn .3s}
+@keyframes scaleIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.lightbox .close-btn{position:absolute;top:24px;right:24px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;transition:all .3s;border:none;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border)}
+.lightbox .close-btn:hover{background:rgba(255,0,60,0.2)}
+
+/* About */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:80px}
+.profile-card{padding:32px;position:relative;overflow:hidden}
+.profile-card .glow{position:absolute;top:0;right:0;width:192px;height:192px;background:rgba(255,0,60,0.1);border-radius:50%;filter:blur(80px)}
+.profile-header{display:flex;align-items:center;gap:24px;margin-bottom:24px;position:relative;z-index:1}
+.avatar{width:80px;height:80px;border-radius:16px;background:linear-gradient(135deg,var(--red),var(--darkred));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;box-shadow:0 8px 30px rgba(255,0,60,0.3)}
+.profile-header h3{font-size:24px;font-weight:700}
+.profile-header .role{color:var(--red);font-size:14px;margin-top:4px}
+.profile-card p{color:rgba(255,255,255,0.5);line-height:1.8;font-size:15px;position:relative;z-index:1}
+.social-links{display:flex;gap:12px;margin-top:24px;position:relative;z-index:1}
+.social-link{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);transition:all .3s;font-size:12px;font-weight:600}
+.social-link:hover{color:var(--red);border-color:rgba(255,0,60,0.3);transform:translateY(-2px)}
+.skill-item{margin-bottom:20px}
+.skill-item .skill-header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.skill-item .skill-name{color:rgba(255,255,255,0.7)}
+.skill-item .skill-val{color:var(--red)}
+.skill-bar{height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden}
+.skill-fill{height:100%;background:linear-gradient(90deg,var(--darkred),var(--red));border-radius:4px;transition:width 1.5s ease-out;position:relative}
+.skill-fill::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:12px;height:12px;background:var(--red);border-radius:50%;box-shadow:0 0 10px rgba(255,0,60,0.5)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:80px}
+.stat-card{padding:24px;text-align:center;transition:all .3s}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 10px 40px rgba(255,0,60,0.15)}
+.stat-card .val{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:8px}
+.stat-card .label{font-size:14px;color:rgba(255,255,255,0.4)}
+.timeline{position:relative;max-width:800px;margin:0 auto}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,rgba(255,0,60,0.5),rgba(255,0,60,0.1),transparent);transform:translateX(-50%)}
+.tl-item{display:flex;align-items:center;gap:24px;margin-bottom:32px}
+.tl-item:nth-child(even){flex-direction:row-reverse}
+.tl-item:nth-child(even) .tl-content{text-align:left}
+.tl-item .tl-content{flex:1;text-align:right}
+.tl-card{padding:20px;border-radius:12px;display:inline-block}
+.tl-card .year{color:var(--red);font-weight:700;font-size:18px}
+.tl-card h4{font-weight:600;margin-top:4px}
+.tl-card p{font-size:14px;color:rgba(255,255,255,0.4);margin-top:4px}
+.tl-dot{width:16px;height:16px;background:var(--red);border-radius:50%;flex-shrink:0;box-shadow:0 0 10px rgba(255,0,60,0.5);z-index:1}
+.tl-spacer{flex:1}
+
+/* Services */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.service-card{padding:32px;position:relative;overflow:hidden;cursor:pointer;transition:all .3s}
+.service-card:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(255,0,60,0.15)}
+.service-card .hover-glow{position:absolute;top:0;right:0;width:128px;height:128px;background:transparent;border-radius:50%;filter:blur(60px);transition:background .5s}
+.service-card:hover .hover-glow{background:rgba(255,0,60,0.05)}
+.service-icon{width:56px;height:56px;border-radius:12px;background:rgba(255,0,60,0.1);border:1px solid rgba(255,0,60,0.2);display:flex;align-items:center;justify-content:center;color:var(--red);margin-bottom:20px;font-size:24px;transition:all .3s}
+.service-card:hover .service-icon{background:rgba(255,0,60,0.2);border-color:rgba(255,0,60,0.4)}
+.service-card h3{font-size:20px;font-weight:600;margin-bottom:12px;transition:color .3s}
+.service-card:hover h3{color:var(--red)}
+.service-card p{color:rgba(255,255,255,0.4);font-size:14px;line-height:1.7}
+.service-arrow{margin-top:20px;display:flex;align-items:center;gap:8px;color:var(--red);font-size:14px;opacity:0;transition:opacity .3s}
+.service-card:hover .service-arrow{opacity:1}
+
+/* Testimonials */
+.testimonial-main{max-width:720px;margin:0 auto 48px;padding:40px;text-align:center;position:relative;overflow:hidden;min-height:280px}
+.testimonial-main .quote{position:absolute;top:16px;left:32px;font-size:80px;color:rgba(255,0,60,0.08);font-family:serif;line-height:1}
+.stars{display:flex;justify-content:center;gap:4px;margin-bottom:24px}
+.star{color:var(--red);font-size:18px}
+.testimonial-main .text{font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,0.75);line-height:1.7;margin-bottom:32px;position:relative;z-index:1}
+.testimonial-author{display:flex;align-items:center;justify-content:center;gap:16px}
+.author-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--darkred));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.author-info{text-align:left}
+.author-info .name{font-weight:600}
+.author-info .role{font-size:13px;color:rgba(255,255,255,0.35)}
+.dots{display:flex;justify-content:center;gap:12px;margin-top:32px}
+.dot-btn{width:10px;height:10px;border-radius:50px;background:rgba(255,255,255,0.15);border:none;cursor:pointer;transition:all .3s;padding:0}
+.dot-btn.active{background:var(--red);width:32px;box-shadow:0 0 10px rgba(255,0,60,0.5)}
+.testimonial-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.t-card{padding:24px;border-radius:16px}
+.t-card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.t-card-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(255,0,60,0.8),var(--darkred));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.t-card-info .name{font-size:14px;font-weight:500}
+.t-card-info .role{font-size:12px;color:rgba(255,255,255,0.35)}
+.t-card .text{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.t-card .stars{margin-top:12px;justify-content:flex-start}
+.t-card .star{font-size:14px}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.contact-form{display:flex;flex-direction:column;gap:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-group label{display:block;font-size:14px;color:rgba(255,255,255,0.4);margin-bottom:8px}
+.form-group input,.form-group textarea{width:100%;padding:14px 20px;border-radius:12px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-border);color:#fff;font-size:15px;font-family:inherit;transition:border-color .3s;outline:none}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,0.15)}
+.form-group input:focus,.form-group textarea:focus{border-color:rgba(255,0,60,0.5)}
+.form-group textarea{resize:none;min-height:120px}
+.submit-btn{width:100%;padding:16px;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit-btn:hover{background:#e60035;box-shadow:0 0 30px rgba(255,0,60,0.3)}
+.contact-info{display:flex;flex-direction:column;gap:20px}
+.info-card{padding:20px;border-radius:12px;display:flex;align-items:center;gap:16px;transition:transform .3s}
+.info-card:hover{transform:translateX(5px)}
+.info-icon{width:48px;height:48px;border-radius:12px;background:rgba(255,0,60,0.1);border:1px solid rgba(255,0,60,0.2);display:flex;align-items:center;justify-content:center;color:var(--red);transition:background .3s}
+.info-card:hover .info-icon{background:rgba(255,0,60,0.2)}
+.info-card .info-label{font-size:14px;color:rgba(255,255,255,0.35)}
+.info-card .info-value{font-weight:500;margin-top:2px}
+.social-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.social-card{padding:16px;border-radius:12px;transition:all .3s;text-decoration:none;color:#fff}
+.social-card:hover{border-color:rgba(255,0,60,0.3)}
+.social-card .s-name{font-weight:500;font-size:14px;transition:color .3s}
+.social-card:hover .s-name{color:var(--red)}
+.social-card .s-handle{font-size:12px;color:rgba(255,255,255,0.25);margin-top:2px}
+
+/* Footer */
+footer{border-top:1px solid rgba(255,255,255,0.05);padding:64px 24px 32px;position:relative}
+footer .top-glow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:384px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,60,0.3),transparent)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+.footer-brand p{font-size:14px;color:rgba(255,255,255,0.3);line-height:1.7;margin:16px 0;max-width:320px}
+.footer-brand .f-social{display:flex;gap:12px}
+.footer-brand .f-social a{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:rgba(255,255,255,0.3);text-decoration:none;transition:all .3s}
+.footer-brand .f-social a:hover{color:var(--red);transform:translateY(-2px)}
+.footer-col h4{font-size:14px;font-weight:600;margin-bottom:16px;color:rgba(255,255,255,0.7)}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul a{font-size:14px;color:rgba(255,255,255,0.25);text-decoration:none;transition:color .3s}
+.footer-col ul a:hover{color:var(--red)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.05);padding-top:32px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(255,255,255,0.15)}
+
+/* Animations */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* Responsive */
+@media(max-width:1024px){
+  .masonry{columns:2}
+  .editor-grid{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr}
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .contact-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:repeat(3,1fr)}
+  .testimonial-cards{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .nav-cta{display:none}
+  .hamburger{display:flex}
+  .masonry{columns:1}
+  .services-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .timeline::before{left:20px}
+  .tl-item,.tl-item:nth-child(even){flex-direction:row}
+  .tl-item .tl-content,.tl-item:nth-child(even) .tl-content{text-align:left}
+  .tl-spacer{display:none}
+  body{cursor:auto}
+  .cur,.cur-dot{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loader" id="loader">
+  <div class="ring"></div>
+  <h2 class="gt">CosmicLens AI</h2>
+  <div class="prog"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+  <p style="font-size:12px;color:rgba(255,255,255,0.2);margin-top:12px;letter-spacing:3px;text-transform:uppercase">Initializing AI Engine...</p>
+</div>
+
+<!-- Canvas background -->
+<canvas id="cosmicCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none"></canvas>
+
+<!-- Custom Cursor -->
+<div class="cur" id="cursor"></div>
+<div class="cur-dot" id="cursorDot"></div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="logo">
+      <svg width="36" height="36" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#ff003c" stroke-width="2"/>
+        <circle cx="20" cy="20" r="8" fill="none" stroke="#ff003c" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="3" fill="#ff003c"/>
+        <line x1="20" y1="2" x2="20" y2="6" stroke="#ff003c" stroke-width="1.5"/>
+        <line x1="20" y1="34" x2="20" y2="38" stroke="#ff003c" stroke-width="1.5"/>
+        <line x1="2" y1="20" x2="6" y2="20" stroke="#ff003c" stroke-width="1.5"/>
+        <line x1="34" y1="20" x2="38" y2="20" stroke="#ff003c" stroke-width="1.5"/>
+      </svg>
+      <span><span class="gt">Cosmic</span>Lens <span style="color:var(--red);font-size:13px;font-weight:400">AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#editor">Editor</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <a href="#editor" class="nav-cta">Start Editing</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" style="position:fixed;inset:0;z-index:9998;background:rgba(5,5,5,0.98);backdrop-filter:blur(20px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px">
+  <a href="#home" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Home</a>
+  <a href="#editor" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Editor</a>
+  <a href="#portfolio" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Portfolio</a>
+  <a href="#about" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">About</a>
+  <a href="#services" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Services</a>
+  <a href="#testimonials" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Testimonials</a>
+  <a href="#contact" style="font-size:24px;color:rgba(255,255,255,0.7);text-decoration:none" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-orb" style="top:25%;left:25%;width:256px;height:256px;background:rgba(255,0,60,0.05)"></div>
+  <div class="hero-orb" style="bottom:25%;right:25%;width:384px;height:384px;background:rgba(139,0,0,0.08)"></div>
+  <div style="position:relative;z-index:10;max-width:960px">
+    <div class="badge glass">
+      <span class="dot"></span>Powered by Advanced AI
+    </div>
+    <h1>
+      Transform Photos<br>
+      Into <span class="gt neon">Masterpieces</span><br>
+      With <span style="color:var(--red)">AI</span>
+    </h1>
+    <p>Upload, Enhance, Edit and Create Stunning Visuals Using Advanced Artificial Intelligence.</p>
+    <div class="hero-btns">
+      <a href="#editor" class="btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Start Editing
+      </a>
+      <a href="#portfolio" class="btn-secondary">
+        Explore Portfolio
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Camera -->
+    <div class="camera-wrap">
+      <div class="camera-glow"></div>
+      <div class="camera-glow2"></div>
+      <svg width="200" height="160" viewBox="0 0 200 160" style="filter:drop-shadow(0 0 40px rgba(255,0,60,0.3))">
+        <rect x="30" y="40" width="140" height="95" rx="12" fill="#1a1a1a" stroke="#ff003c" stroke-width="1.5"/>
+        <rect x="70" y="25" width="60" height="20" rx="6" fill="#1a1a1a" stroke="#ff003c" stroke-width="1"/>
+        <circle cx="100" cy="88" r="35" fill="#0a0a0a" stroke="#ff003c" stroke-width="1.5"/>
+        <circle cx="100" cy="88" r="28" fill="#111" stroke="#ff003c" stroke-width=".5" opacity=".5"/>
+        <circle cx="100" cy="88" r="20" fill="#0a0a0a" stroke="#ff003c" stroke-width=".5" opacity=".3"/>
+        <circle cx="100" cy="88" r="12" fill="url(#lg)"/>
+        <ellipse cx="93" cy="80" rx="6" ry="4" fill="rgba(255,255,255,0.1)"/>
+        <rect x="138" y="48" width="18" height="10" rx="3" fill="#222" stroke="#ff003c" stroke-width=".5"/>
+        <circle cx="85" cy="32" r="5" fill="#333" stroke="#ff003c" stroke-width=".5"/>
+        <circle cx="145" cy="32" r="7" fill="#222" stroke="#ff003c" stroke-width=".5"/>
+        <defs><radialGradient id="lg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff003c" stop-opacity=".8"/><stop offset="50%" stop-color="#8b0000" stop-opacity=".4"/><stop offset="100%" stop-color="#050505" stop-opacity=".1"/></radialGradient></defs>
+      </svg>
+      <div class="camera-floor"></div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span><br>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" style="margin-top:8px"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<div class="sec-line"></div>
+
+<!-- AI EDITOR -->
+<section class="section" id="editor">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">AI-Powered</span>
+      <h2>Photo <span class="gt">Editor</span></h2>
+      <div class="divider"></div>
+      <p>Upload your photos and transform them with our cutting-edge AI tools.</p>
+    </div>
+    <div class="editor-grid">
+      <div>
+        <!-- Upload Area -->
+        <div id="uploadArea" class="glass upload-zone" ondrop="handleDrop(event)" ondragover="event.preventDefault()" onclick="document.getElementById('fileInput').click()">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <h3>Drag & Drop Your Image</h3>
+          <p>or click to browse files</p>
+          <p class="hint">Supports JPG, PNG, WebP • Max 50MB</p>
+          <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+        </div>
+        <!-- Preview Area (hidden initially) -->
+        <div id="previewArea" style="display:none">
+          <div id="imageContainer" class="glass preview-area">
+            <img id="previewImg" src="" alt="Preview">
+            <div id="processingOverlay" class="processing-overlay" style="display:none">
+              <div class="ring"></div>
+              <p>AI Processing...</p>
+            </div>
+          </div>
+          <!-- Comparison (hidden initially) -->
+          <div id="comparisonArea" class="glass comparison" style="display:none;margin-top:16px">
+            <img id="afterImg" src="" alt="After">
+            <div class="before-clip" id="beforeClip">
+              <img id="beforeImg" src="" alt="Before">
+            </div>
+            <div class="slider-line" id="sliderLine">
+              <div class="slider-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8l4 4-4 4M6 8l-4 4 4 4"/></svg>
+              </div>
+            </div>
+            <div class="img-label before">Before</div>
+            <div class="img-label after">After</div>
+          </div>
+          <div class="edit-actions">
+            <button class="btn-outline" onclick="resetEditor()">Upload New</button>
+            <button class="btn-dl" id="downloadBtn" style="display:none" onclick="downloadImage()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Download Edited
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Tools Panel -->
+      <div class="tools-panel">
+        <h3><span class="dot"></span> AI Tools</h3>
+        <div id="toolsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-line"></div>
+
+<!-- PORTFOLIO -->
+<section class="section" id="portfolio">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">Our Work</span>
+      <h2>Creative <span class="gt">Portfolio</span></h2>
+      <div class="divider"></div>
+      <p>Explore our collection of AI-enhanced photography across multiple genres.</p>
+    </div>
+    <div class="cat-filters" id="catFilters"></div>
+    <div class="masonry" id="portfolioGrid"></div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" style="display:none" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Preview">
+  <button class="close-btn" onclick="closeLightbox()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<div class="sec-line"></div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">Who We Are</span>
+      <h2>About <span class="gt">CosmicLens</span></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="about-grid">
+      <div class="glass-s profile-card fade-up">
+        <div class="glow"></div>
+        <div class="profile-header">
+          <div class="avatar">CL</div>
+          <div>
+            <h3>CosmicLens AI</h3>
+            <p class="role">AI Photography Studio</p>
+          </div>
+        </div>
+        <p>We are a team of passionate photographers and AI engineers on a mission to revolutionize photo editing. Combining the art of photography with cutting-edge artificial intelligence, we create tools that transform ordinary photos into extraordinary visual experiences.</p>
+        <br>
+        <p>With years of experience in computer vision, machine learning, and creative photography, CosmicLens AI pushes the boundaries of what's possible in digital image processing.</p>
+        <div class="social-links">
+          <a href="#" class="social-link glass">In</a>
+          <a href="#" class="social-link glass">Yt</a>
+          <a href="#" class="social-link glass">Gh</a>
+          <a href="#" class="social-link glass">Li</a>
+        </div>
+      </div>
+      <div class="fade-up" id="skillsContainer">
+        <h3 style="font-size:20px;font-weight:600;margin-bottom:24px">Core Skills</h3>
+      </div>
+    </div>
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid"></div>
+    <!-- Timeline -->
+    <h3 style="text-align:center;font-size:20px;font-weight:600;margin-bottom:48px" class="fade-up">Our Journey</h3>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<div class="sec-line"></div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">What We Offer</span>
+      <h2>Our <span class="gt">Services</span></h2>
+      <div class="divider"></div>
+      <p>Professional AI-powered photography and editing services tailored to your needs.</p>
+    </div>
+    <div class="services-grid" id="servicesGrid"></div>
+  </div>
+</section>
+
+<div class="sec-line"></div>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="testimonials">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">Client Love</span>
+      <h2>What People <span class="gt">Say</span></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="glass-s testimonial-main fade-up" id="testimonialMain"></div>
+    <div class="dots" id="testimonialDots"></div>
+    <div class="testimonial-cards fade-up" id="testimonialCards" style="margin-top:48px"></div>
+  </div>
+</section>
+
+<div class="sec-line"></div>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="max-w">
+    <div class="section-header fade-up">
+      <span class="label">Get In Touch</span>
+      <h2>Contact <span class="gt">Us</span></h2>
+      <div class="divider"></div>
+      <p>Have a project in mind? Let's create something extraordinary together.</p>
+    </div>
+    <div class="contact-grid">
+      <form class="contact-form fade-up" onsubmit="handleContact(event)">
+        <div class="form-row">
+          <div class="form-group"><label>Name</label><input type="text" placeholder="Your name" required></div>
+          <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com" required></div>
+        </div>
+        <div class="form-group"><label>Subject</label><input type="text" placeholder="Project subject" required></div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your project..." required></textarea></div>
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Send Message
+        </button>
+      </form>
+      <div class="contact-info fade-up">
+        <div class="glass info-card">
+          <div class="info-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><p class="info-label">Email Us</p><p class="info-value">hello@cosmiclens.ai</p></div>
+        </div>
+        <div class="glass info-card">
+          <div class="info-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><p class="info-label">Location</p><p class="info-value">San Francisco, CA</p></div>
+        </div>
+        <div class="glass info-card">
+          <div class="info-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><p class="info-label">Working Hours</p><p class="info-value">Mon - Fri, 9AM - 6PM PST</p></div>
+        </div>
+        <div class="glass-s" style="padding:24px;border-radius:16px">
+          <h4 style="font-weight:600;margin-bottom:16px">Connect With Us</h4>
+          <div class="social-grid">
+            <a href="#" class="glass social-card"><p class="s-name">Instagram</p><p class="s-handle">@cosmiclens</p></a>
+            <a href="#" class="glass social-card"><p class="s-name">YouTube</p><p class="s-handle">CosmicLens AI</p></a>
+            <a href="#" class="glass social-card"><p class="s-name">GitHub</p><p class="s-handle">cosmiclens</p></a>
+            <a href="#" class="glass social-card"><p class="s-name">LinkedIn</p><p class="s-handle">CosmicLens</p></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="top-glow"></div>
+  <div class="max-w">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+          <svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff003c" stroke-width="2"/><circle cx="20" cy="20" r="8" fill="none" stroke="#ff003c" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#ff003c"/></svg>
+          <span style="font-size:18px;font-weight:700"><span class="gt">Cosmic</span>Lens <span style="color:var(--red);font-size:12px;font-weight:400">AI</span></span>
+        </div>
+        <p>Transform your photography with cutting-edge AI technology. Professional-grade editing tools powered by artificial intelligence.</p>
+        <div class="f-social">
+          <a href="#">In</a><a href="#">Yt</a><a href="#">Gh</a><a href="#">Li</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="#">AI Editor</a></li><li><a href="#">Photo Enhancement</a></li><li><a href="#">Background Removal</a></li><li><a href="#">Upscaling</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li><li><a href="#">Press Kit</a></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><a href="#">Documentation</a></li><li><a href="#">API Reference</a></li><li><a href="#">Tutorials</a></li><li><a href="#">Community</a></li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Cookie Policy</a></li><li><a href="#">GDPR</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 CosmicLens AI. All rights reserved.</p>
+      <p>Designed & Built with <span style="color:var(--red)">♥</span> and AI</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== DATA =====
+const aiTools = [
+  {id:'enhance',name:'AI Enhancement',icon:'✨',desc:'Auto-enhance colors, contrast and sharpness'},
+  {id:'bgremove',name:'Background Removal',icon:'🎭',desc:'Remove background with AI precision'},
+  {id:'upscale',name:'AI Upscaling',icon:'🔍',desc:'Upscale resolution up to 4x'},
+  {id:'colorcorrect',name:'Color Correction',icon:'🎨',desc:'AI-powered color grading'},
+  {id:'portrait',name:'Portrait Enhancement',icon:'👤',desc:'Enhance facial features and skin'},
+  {id:'objectremove',name:'Object Removal',icon:'🗑️',desc:'Remove unwanted objects from photos'},
+  {id:'cartoon',name:'Cartoon Style',icon:'🎬',desc:'Transform to cartoon style'},
+  {id:'anime',name:'Anime Style',icon:'🌸',desc:'Convert to anime art style'},
+  {id:'vintage',name:'Vintage Filter',icon:'📷',desc:'Classic vintage camera look'},
+  {id:'cinematic',name:'Cinematic Filter',icon:'🎥',desc:'Hollywood cinematic color grade'},
+];
+
+const portfolioItems = [
+  {id:1,title:'Golden Hour Portrait',cat:'Portrait Photography',img:'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600',h:380},
+  {id:2,title:'Mountain Majesty',cat:'Landscape Photography',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600',h:300},
+  {id:3,title:'Urban Jungle',cat:'Street Photography',img:'https://images.unsplash.com/photo-1514539079130-25950c84af65?w=600',h:420},
+  {id:4,title:'Wild Spirit',cat:'Wildlife Photography',img:'https://images.unsplash.com/photo-1474511320723-9a56873571b7?w=600',h:340},
+  {id:5,title:'Luxury Timepiece',cat:'Product Photography',img:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600',h:360},
+  {id:6,title:'Ethereal Beauty',cat:'Portrait Photography',img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600',h:400},
+  {id:7,title:'Ocean Serenity',cat:'Landscape Photography',img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600',h:280},
+  {id:8,title:"Eagle's Flight",cat:'Wildlife Photography',img:'https://images.unsplash.com/photo-1611689342806-0863700ce8e4?w=600',h:350},
+  {id:9,title:'Neon Streets',cat:'Street Photography',img:'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600',h:440},
+  {id:10,title:'Tech Elegance',cat:'Product Photography',img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600',h:320},
+  {id:11,title:'Desert Dunes',cat:'Landscape Photography',img:'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600',h:300},
+  {id:12,title:'Character Portrait',cat:'Portrait Photography',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600',h:370},
+];
+
+const categories = ['All','Portrait Photography','Wildlife Photography','Landscape Photography','Street Photography','Product Photography'];
+
+const testimonials = [
+  {id:1,name:'Sarah Chen',role:'Creative Director, PixelHaus',avatar:'SC',text:'CosmicLens AI transformed our entire product photography workflow. The AI enhancement tools are absolutely incredible—what used to take hours now takes minutes.',rating:5},
+  {id:2,name:'Marcus Rivera',role:'Professional Photographer',avatar:'MR',text:'The quality of the AI upscaling blew my mind. I restored old family photos that I thought were lost forever. This tool is a game-changer for any photographer.',rating:5},
+  {id:3,name:'Elena Volkov',role:'E-commerce Manager, LuxeBrand',avatar:'EV',text:"We've been using CosmicLens for our e-commerce photos and the background removal is flawless. Our product images have never looked better. Sales increased 40%!",rating:5},
+  {id:4,name:'James Nakamura',role:'Wedding Photographer',avatar:'JN',text:'The portrait enhancement feature is incredible. My clients are absolutely thrilled with the results. CosmicLens has become an essential part of my editing toolkit.',rating:5},
+  {id:5,name:'Priya Sharma',role:'Social Media Influencer',avatar:'PS',text:"The filters and style transfers are amazing! I can give my photos a completely unique look in seconds. My engagement has doubled since I started using CosmicLens.",rating:5},
+];
+
+const skills = [
+  {name:'AI/Machine Learning',level:95},
+  {name:'Photography',level:90},
+  {name:'Photo Editing',level:98},
+  {name:'UI/UX Design',level:88},
+  {name:'Full-Stack Development',level:92},
+  {name:'Computer Vision',level:94},
+];
+
+const stats = [
+  {label:'Projects Completed',value:1200,suffix:'+'},
+  {label:'Photos Edited',value:50000,suffix:'+'},
+  {label:'Happy Clients',value:850,suffix:'+'},
+  {label:'Awards Won',value:35,suffix:''},
+];
+
+const timeline = [
+  {year:'2018',title:'Started Photography Journey',desc:'Began exploring photography and visual arts.'},
+  {year:'2019',title:'AI Research Begins',desc:'Started researching AI applications in image processing.'},
+  {year:'2021',title:'CosmicLens Founded',desc:'Launched CosmicLens AI as a professional editing platform.'},
+  {year:'2023',title:'1000+ Clients Milestone',desc:'Reached over 1000 satisfied clients worldwide.'},
+  {year:'2025',title:'AI v3.0 Release',desc:'Released next-gen AI models with unprecedented quality.'},
+];
+
+const services = [
+  {title:'AI Photo Editing',desc:'Advanced AI-powered photo editing with intelligent adjustments, color correction, and enhancement tools.',icon:'✏️'},
+  {title:'Photo Restoration',desc:'Restore old, damaged, or faded photographs to their original glory using neural network reconstruction.',icon:'🔄'},
+  {title:'Image Upscaling',desc:'Enhance resolution up to 8x using state-of-the-art super-resolution AI models without quality loss.',icon:'🔎'},
+  {title:'Background Removal',desc:'Precise subject isolation and background removal with pixel-perfect edge detection using AI.',icon:'🖼️'},
+  {title:'Commercial Photography',desc:'Professional product and commercial photography services with AI-enhanced post-processing.',icon:'📸'},
+  {title:'Creative Design',desc:'AI-generated creative designs, style transfers, and artistic transformations for unique visuals.',icon:'⭐'},
+];
+
+// ===== LOADING =====
+let prog = 0;
+const progInterval = setInterval(() => {
+  prog += Math.random() * 15 + 5;
+  if (prog >= 100) { prog = 100; clearInterval(progInterval); setTimeout(() => document.getElementById('loader').classList.add('hide'), 300); }
+  document.getElementById('progBar').style.width = Math.min(prog, 100) + '%';
+}, 100);
+
+// ===== COSMIC CANVAS =====
+const canvas = document.getElementById('cosmicCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resizeCanvas() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resizeCanvas();
+addEventListener('resize', resizeCanvas);
+
+const cStars = [];
+for (let i = 0; i < 250; i++) cStars.push({ x: Math.random() * 3000, y: Math.random() * 3000, r: Math.random() * 1.5 + 0.5, a: Math.random(), sp: Math.random() * 0.5 + 0.1, ts: Math.random() * 0.02 + 0.005, ph: Math.random() * Math.PI * 2 });
+
+const cParticles = [];
+for (let i = 0; i < 40; i++) cParticles.push({ x: Math.random() * 3000, y: Math.random() * 3000, r: Math.random() * 3 + 1, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, a: Math.random() * 0.5 + 0.1, life: 0, max: Math.random() * 500 + 200 });
+
+const cShootingStars = [{x:-100,y:-100,len:60,speed:8,a:0,active:false,angle:Math.PI/4},{x:-100,y:-100,len:40,speed:10,a:0,active:false,angle:Math.PI/4.5},{x:-100,y:-100,len:80,speed:6,a:0,active:false,angle:Math.PI/3.5}];
+let nextSS = Math.random() * 200 + 100;
+let t = 0;
+
+function animateCanvas() {
+  t++;
+  ctx.clearRect(0, 0, W, H);
+  // Nebula
+  [{ x: 0.2, y: 0.4, s: 0.4, c: '139,0,0', a: 0.12 }, { x: 0.8, y: 0.2, s: 0.3, c: '255,0,60', a: 0.06 }, { x: 0.5, y: 0.8, s: 0.35, c: '139,0,0', a: 0.08 }].forEach(n => {
+    const g = ctx.createRadialGradient(W * n.x, H * n.y, 0, W * n.x, H * n.y, W * n.s);
+    g.addColorStop(0, `rgba(${n.c},${n.a + Math.sin(t * 0.005) * 0.02})`);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  // Stars
+  cStars.forEach(s => {
+    const tw = Math.sin(t * s.ts + s.ph) * 0.5 + 0.5;
+    ctx.beginPath(); ctx.arc(s.x % W, s.y % H, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${s.a * tw})`; ctx.fill();
+    if (s.r > 1) { ctx.beginPath(); ctx.arc(s.x % W, s.y % H, s.r * 3, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${s.a * tw * 0.1})`; ctx.fill(); }
+    s.y += s.sp * 0.1; if (s.y % H < 0.1 && s.y > H) { s.y = 0; s.x = Math.random() * W; }
+  });
+  // Particles
+  cParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life++;
+    if (p.life > p.max || p.x < 0 || p.x > W || p.y < 0 || p.y > H) { p.x = Math.random() * W; p.y = Math.random() * H; p.life = 0; }
+    const lr = 1 - p.life / p.max;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * lr, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,0,60,${p.a * lr})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3 * lr, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,0,60,${p.a * lr * 0.2})`; ctx.fill();
+  });
+  // Shooting stars
+  nextSS--;
+  if (nextSS <= 0) { const ss = cShootingStars.find(s => !s.active); if (ss) { ss.x = Math.random() * W * 0.5; ss.y = Math.random() * H * 0.3; ss.active = true; ss.a = 1; } nextSS = Math.random() * 300 + 150; }
+  cShootingStars.forEach(s => {
+    if (!s.active) return;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y);
+    const tx = s.x - Math.cos(s.angle) * s.len, ty = s.y - Math.sin(s.angle) * s.len;
+    const g = ctx.createLinearGradient(s.x, s.y, tx, ty);
+    g.addColorStop(0, `rgba(255,255,255,${s.a})`); g.addColorStop(0.3, `rgba(255,0,60,${s.a * 0.6})`); g.addColorStop(1, 'transparent');
+    ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.fill();
+    s.x += Math.cos(s.angle) * s.speed; s.y += Math.sin(s.angle) * s.speed;
+    if (s.x > W + 100 || s.y > H + 100) s.active = false;
+  });
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// ===== CUSTOM CURSOR =====
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mX = 0, mY = 0, cX = 0, cY = 0, pCount = 0;
+document.addEventListener('mousemove', e => {
+  mX = e.clientX; mY = e.clientY;
+  cursorDot.style.left = (mX - 3) + 'px'; cursorDot.style.top = (mY - 3) + 'px';
+  pCount++; if (pCount % 4 === 0) { const p = document.createElement('div'); p.className = 'particle'; p.style.left = (mX + (Math.random()-0.5)*10)+'px'; p.style.top = (mY + (Math.random()-0.5)*10)+'px'; document.body.appendChild(p); setTimeout(() => p.remove(), 800); }
+});
+function animateCursor() { cX += (mX - cX) * 0.15; cY += (mY - cY) * 0.15; cursor.style.left = (cX - 10) + 'px'; cursor.style.top = (cY - 10) + 'px'; requestAnimationFrame(animateCursor); }
+animateCursor();
+document.addEventListener('mouseover', e => { const t = e.target; if (t.tagName === 'A' || t.tagName === 'BUTTON' || t.closest('a') || t.closest('button')) cursor.classList.add('hovering'); });
+document.addEventListener('mouseout', () => cursor.classList.remove('hovering'));
+
+// ===== NAVBAR =====
+addEventListener('scroll', () => { document.getElementById('navbar').classList.toggle('scrolled', scrollY > 50); });
+document.getElementById('hamburger').onclick = () => { const m = document.getElementById('mobileMenu'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; };
+function closeMobile() { document.getElementById('mobileMenu').style.display = 'none'; }
+
+// ===== THEME TOGGLE =====
+let isDark = true;
+document.getElementById('themeToggle').onclick = () => {
+  isDark = !isDark;
+  document.body.style.background = isDark ? '#050505' : '#f5f5f5';
+  document.body.style.color = isDark ? '#fff' : '#1a1a1a';
+};
+
+// ===== SCROLL ANIMATIONS =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ===== AI EDITOR =====
+let uploadedImg = null, editedImg = null, activeFilter = null;
+
+// Render tools
+document.getElementById('toolsList').innerHTML = aiTools.map(tool =>
+  `<button class="tool-btn" id="tool-${tool.id}" onclick="applyFilter('${tool.id}')" disabled>
+    <span class="tool-icon">${tool.icon}</span>
+    <div class="tool-info"><div class="tool-name">${tool.name}</div><div class="tool-desc">${tool.desc}</div></div>
+  </button>`
+).join('');
+
+function handleDrop(e) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) loadImage(f); }
+function handleFileSelect(e) { const f = e.target.files[0]; if (f) loadImage(f); }
+function loadImage(file) {
+  const r = new FileReader();
+  r.onload = e => { uploadedImg = e.target.result; editedImg = null; activeFilter = null; showPreview(); };
+  r.readAsDataURL(file);
+}
+function showPreview() {
+  document.getElementById('uploadArea').style.display = 'none';
+  document.getElementById('previewArea').style.display = 'block';
+  document.getElementById('previewImg').src = uploadedImg;
+  document.getElementById('comparisonArea').style.display = 'none';
+  document.getElementById('downloadBtn').style.display = 'none';
+  document.getElementById('imageContainer').style.display = 'block';
+  document.querySelectorAll('.tool-btn').forEach(b => b.disabled = false);
+}
+function resetEditor() {
+  uploadedImg = null; editedImg = null; activeFilter = null;
+  document.getElementById('uploadArea').style.display = 'flex';
+  document.getElementById('previewArea').style.display = 'none';
+  document.querySelectorAll('.tool-btn').forEach(b => { b.disabled = true; b.classList.remove('active'); });
+}
+async function applyFilter(id) {
+  if (!uploadedImg) return;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-' + id).classList.add('active');
+  document.getElementById('processingOverlay').style.display = 'flex';
+  activeFilter = id;
+  await new Promise(r => setTimeout(r, 1500));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const cx = c.getContext('2d');
+    const filters = { enhance:'contrast(1.2) saturate(1.3) brightness(1.05)', bgremove:'contrast(1.1)', upscale:'contrast(1.05)', colorcorrect:'saturate(1.4) hue-rotate(10deg)', portrait:'brightness(1.1) contrast(1.1) saturate(0.9)', objectremove:'contrast(1.05)', cartoon:'contrast(1.6) saturate(1.8) brightness(1.1)', anime:'saturate(1.5) contrast(1.3) brightness(1.1) hue-rotate(-10deg)', vintage:'sepia(0.6) contrast(1.1) brightness(0.9) saturate(0.8)', cinematic:'contrast(1.3) saturate(0.8) brightness(0.95) sepia(0.1)' };
+    cx.filter = filters[id] || 'none';
+    cx.drawImage(img, 0, 0);
+    editedImg = c.toDataURL('image/jpeg', 0.95);
+    document.getElementById('processingOverlay').style.display = 'none';
+    document.getElementById('imageContainer').style.display = 'none';
+    document.getElementById('comparisonArea').style.display = 'block';
+    document.getElementById('afterImg').src = editedImg;
+    document.getElementById('beforeImg').src = uploadedImg;
+    document.getElementById('beforeImg').style.width = document.getElementById('comparisonArea').offsetWidth + 'px';
+    document.getElementById('downloadBtn').style.display = 'flex';
+    setSlider(50);
+  };
+  img.src = uploadedImg;
+}
+function downloadImage() {
+  if (!editedImg) return;
+  const a = document.createElement('a'); a.download = 'cosmiclens-edited-' + Date.now() + '.jpg'; a.href = editedImg; a.click();
+}
+// Comparison slider
+let dragging = false;
+const comp = document.getElementById('comparisonArea');
+function setSlider(pct) {
+  document.getElementById('beforeClip').style.width = pct + '%';
+  document.getElementById('sliderLine').style.left = pct + '%';
+}
+comp.addEventListener('mousedown', () => dragging = true);
+comp.addEventListener('touchstart', () => dragging = true);
+addEventListener('mouseup', () => dragging = false);
+addEventListener('touchend', () => dragging = false);
+comp.addEventListener('mousemove', e => { if (!dragging) return; const r = comp.getBoundingClientRect(); setSlider(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))); });
+comp.addEventListener('touchmove', e => { if (!dragging) return; const r = comp.getBoundingClientRect(); setSlider(Math.max(0, Math.min(100, ((e.touches[0].clientX - r.left) / r.width) * 100))); });
+
+// ===== PORTFOLIO =====
+let activeCat = 'All';
+function renderCatFilters() {
+  document.getElementById('catFilters').innerHTML = categories.map(c =>
+    `<button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="filterPortfolio('${c}')">${c}</button>`
+  ).join('');
+}
+function filterPortfolio(cat) {
+  activeCat = cat; renderCatFilters(); renderPortfolio();
+}
+function renderPortfolio() {
+  const items = activeCat === 'All' ? portfolioItems : portfolioItems.filter(i => i.cat === activeCat);
+  document.getElementById('portfolioGrid').innerHTML = items.map(item =>
+    `<div class="masonry-item" onclick="openLightbox('${item.img}')" style="height:${item.h}px;overflow:hidden">
+      <img src="${item.img}" alt="${item.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+      <div class="masonry-overlay">
+        <div><div class="title">${item.title}</div><div class="cat">${item.cat}</div></div>
+        <div class="zoom-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+      </div>
+    </div>`
+  ).join('');
+}
+renderCatFilters(); renderPortfolio();
+
+function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').style.display = 'flex'; }
+function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+
+// ===== SKILLS =====
+const skillsContainer = document.getElementById('skillsContainer');
+skills.forEach(s => {
+  const el = document.createElement('div'); el.className = 'skill-item';
+  el.innerHTML = `<div class="skill-header"><span class="skill-name">${s.name}</span><span class="skill-val">${s.level}%</span></div><div class="skill-bar"><div class="skill-fill" style="width:0%" data-level="${s.level}"></div></div>`;
+  skillsContainer.appendChild(el);
+});
+// Animate skills on scroll
+const skillObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { document.querySelectorAll('.skill-fill').forEach(f => { f.style.width = f.dataset.level + '%'; }); } });
+}, { threshold: 0.3 });
+skillObserver.observe(skillsContainer);
+
+// ===== STATS =====
+document.getElementById('statsGrid').innerHTML = stats.map(s =>
+  `<div class="glass-s stat-card fade-up"><div class="val gt" data-target="${s.value}" data-suffix="${s.suffix}">0${s.suffix}</div><div class="label">${s.label}</div></div>`
+).join('');
+// Animate counters
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.stat-card .val').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix;
+        let current = 0;
+        const step = target / 120;
+        const timer = setInterval(() => {
+          current += step; if (current >= target) { current = target; clearInterval(timer); }
+          el.textContent = Math.floor(current).toLocaleString() + suffix;
+        }, 16);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+counterObserver.observe(document.getElementById('statsGrid'));
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ===== TIMELINE =====
+document.getElementById('timeline').innerHTML = timeline.map((item, i) =>
+  `<div class="tl-item fade-up"><div class="tl-content"><div class="glass tl-card"><span class="year">${item.year}</span><h4>${item.title}</h4><p>${item.desc}</p></div></div><div class="tl-dot"></div><div class="tl-spacer"></div></div>`
+).join('');
+document.querySelectorAll('.tl-item.fade-up').forEach(el => observer.observe(el));
+
+// ===== SERVICES =====
+document.getElementById('servicesGrid').innerHTML = services.map(s =>
+  `<div class="glass-s service-card fade-up"><div class="hover-glow"></div><div style="position:relative;z-index:1"><div class="service-icon">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p><div class="service-arrow">Learn More →</div></div></div>`
+).join('');
+document.querySelectorAll('.service-card.fade-up').forEach(el => observer.observe(el));
+
+// ===== TESTIMONIALS =====
+let currentTest = 0;
+function renderTestimonial() {
+  const t = testimonials[currentTest];
+  document.getElementById('testimonialMain').innerHTML = `
+    <div class="quote">&ldquo;</div>
+    <div class="stars">${'<span class="star">★</span>'.repeat(t.rating)}</div>
+    <p class="text">&ldquo;${t.text}&rdquo;</p>
+    <div class="testimonial-author"><div class="author-avatar">${t.avatar}</div><div class="author-info"><p class="name">${t.name}</p><p class="role">${t.role}</p></div></div>`;
+  document.getElementById('testimonialDots').innerHTML = testimonials.map((_, i) =>
+    `<button class="dot-btn ${i === currentTest ? 'active' : ''}" onclick="goToTestimonial(${i})"></button>`
+  ).join('');
+}
+function goToTestimonial(i) { currentTest = i; renderTestimonial(); }
+renderTestimonial();
+setInterval(() => { currentTest = (currentTest + 1) % testimonials.length; renderTestimonial(); }, 5000);
+
+document.getElementById('testimonialCards').innerHTML = testimonials.slice(0, 3).map(t =>
+  `<div class="glass t-card"><div class="t-card-header"><div class="t-card-avatar">${t.avatar}</div><div class="t-card-info"><p class="name">${t.name}</p><p class="role">${t.role}</p></div></div><p class="text">&ldquo;${t.text}&rdquo;</p><div class="stars">${'<span class="star">★</span>'.repeat(t.rating)}</div></div>`
+).join('');
+
+// ===== CONTACT =====
+function handleContact(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<div style="width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top:2px solid #fff;border-radius:50%;animation:spin 1s linear infinite"></div> Sending...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = '✓ Message Sent!';
+    setTimeout(() => {
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
+      btn.disabled = false;
+      e.target.reset();
+    }, 3000);
+  }, 2000);
+}
+</script>
+</body>
+</html>
